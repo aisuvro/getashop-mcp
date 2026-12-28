@@ -1,0 +1,277 @@
+# Get A Shop — Business API (MCP server)
+
+An **MCP (Model Context Protocol) server** that exposes a Get A Shop tenant's
+business API to an outside AI agent — Claude, ChatGPT, Cursor, n8n, Dify,
+Windsurf, VS Code, OpenCode, Codex.
+
+It exposes the **same 46 tools** the shop's own in-app assistant uses — the
+catalog, stock, sales, purchases, ledgers, financial statements, expenses,
+owner capital and settings — over the same services, with the same
+permission checks and the same safety gates.
+
+| | |
+|---|---|
+| **Transport** | `streamable-http` (MCP Streamable HTTP) |
+| **Endpoint** | `https://api.getashop.app/mcp` |
+| **Authentication** | `Authorization: Bearer mcp_…` |
+| **Tools** | 46 |
+| **Registry name** | `io.github.aisuvro/getashop-mcp` |
+
+---
+
+## Get a credential
+
+A credential is issued by the shop itself, from its admin panel:
+
+**Admin panel → Settings → MCP (AI Agents) → New credential**
+
+The raw token is shown **once**. Only its SHA-256 is stored, so it cannot be
+shown again — copy it when it appears. A credential acts **as the admin who
+created it**, inside **one branch**, until it expires.
+
+> A credential is a delegation of an admin's rights over the shop's books.
+> It can read *and* write. Give one to an agent only while you trust it, and
+> revoke it the moment you do not. Revoking takes effect immediately — the
+> next call the agent makes is refused.
+
+---
+
+## Install
+
+Every client speaks the same protocol; only the file it lives in differs.
+Replace `YOUR_MCP_TOKEN` with the credential you just created.
+
+### Claude Desktop
+
+`claude_desktop_config.json` (Help → Edit Config):
+
+```json
+{
+  "mcpServers": {
+    "getashop": {
+      "type": "http",
+      "url": "https://api.getashop.app/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### Claude Code
+
+`.mcp.json` in your project:
+
+```json
+{
+  "mcpServers": {
+    "getashop": {
+      "type": "http",
+      "url": "https://api.getashop.app/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### Cursor
+
+`.cursor/mcp.json` in your project:
+
+```json
+{
+  "mcpServers": {
+    "getashop": {
+      "type": "http",
+      "url": "https://api.getashop.app/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### Windsurf
+
+`~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "getashop": {
+      "type": "http",
+      "url": "https://api.getashop.app/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### VS Code
+
+`.vscode/mcp.json` in your workspace:
+
+```json
+{
+  "servers": {
+    "getashop": {
+      "type": "http",
+      "url": "https://api.getashop.app/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### OpenCode
+
+`opencode.json` in your project:
+
+```json
+{
+  "mcp": {
+    "getashop": {
+      "type": "remote",
+      "url": "https://api.getashop.app/mcp",
+      "enabled": true,
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### Codex CLI
+
+`~/.codex/config.toml`:
+
+```toml
+[mcp_servers.getashop]
+url = "https://api.getashop.app/mcp"
+bearer_token_env_var = "GETASHOP_MCP_TOKEN"
+# export GETASHOP_MCP_TOKEN=YOUR_MCP_TOKEN
+```
+
+### ChatGPT
+
+Settings → Connectors → Add a custom connector (Developer mode):
+
+```
+URL: https://api.getashop.app/mcp
+Authentication: Bearer token
+Header: Authorization: Bearer YOUR_MCP_TOKEN
+```
+
+### n8n
+
+Add an **MCP Client Trigger** node:
+
+```
+URL: https://api.getashop.app/mcp
+Authentication: Header Auth
+Header name: Authorization
+Header value: Bearer YOUR_MCP_TOKEN
+```
+
+### Dify
+
+Add an **MCP Server** tool (or install the Dify MCP plugin):
+
+```
+Server URL: https://api.getashop.app/mcp
+Auth type: Bearer / API Key
+API key: YOUR_MCP_TOKEN
+```
+
+---
+
+## The tools
+
+**Catalog & inventory** — `get_product_list` · `search_products` ·
+`get_product_details` · `create_product` · `update_product` ·
+`update_product_image` · `bulk_import_products` · `get_product_stock` ·
+`adjust_stock` · `get_inventory_overview` · `get_low_stock_items` ·
+`get_pending_stock_list` · `confirm_stock_arrival`
+
+**Categories, brands & units** — `list_categories` · `find_or_create_category` ·
+`update_category` · `create_brand` · `update_brand` · `create_unit` ·
+`update_unit` · `list_master_data` · `list_enums`
+
+**Sales** — `create_sale` · `get_sales_summary` · `get_pending_sale_returns` ·
+`approve_sale_return` · `get_customer_ledger` · `record_customer_payment`
+
+**Purchases & suppliers** — `create_purchase` · `get_purchase_summary` ·
+`get_supplier_ledger` · `record_supplier_payment`
+
+**Finance** — `get_dashboard_stats` · `get_cashbook_summary` ·
+`get_income_statement` · `get_balance_sheet` · `get_profit_analysis` ·
+`get_expense_report` · `record_expense` · `list_expense_categories` ·
+`get_pending_owner_transactions` · `record_owner_transaction` ·
+`approve_owner_transaction` · `get_business_settings` ·
+`update_business_settings`
+
+**External data** — `external_api_request` (a sandboxed HTTP GET, for pulling
+supplier / catalog information from an outside URL)
+
+Every tool declares MCP annotations — `readOnlyHint`, `destructiveHint`,
+`idempotentHint`, `openWorldHint` — so a client can tell a read from a write
+before it runs it.
+
+---
+
+## How an agent is expected to behave
+
+The server ships these rules in its instructions, and they are worth
+repeating:
+
+- **Read before write.** Every mutating tool refuses to run until its
+  matching read tool has been called (within the read-tool TTL) **and** the
+  payload carries `confirmed: true`. A refusal is a normal outcome — not a
+  bug to work around.
+- **Never invent an identifier.** Product ids, customer ids, supplier ids,
+  owner ids, branch ids, SKUs and amounts must come from a search or list
+  tool.
+- **The catalog is exactly three levels deep.** Level 1 is a container,
+  Level 2 is where products live, Level 3 is optional and must sit under the
+  Level 2 the product itself is filed under.
+- **Bulk import is two-phase.** Call `bulk_import_products` with
+  `dry_run: true` first; it writes nothing and returns a `plan_id`. Then call
+  it again with that `plan_id`, `dry_run: false` and `confirmed: true`.
+- **A tool that answers `ok: false` failed.** Surface its error verbatim.
+
+---
+
+## Discovery
+
+| Document | URL | What it is for |
+|---|---|---|
+| Server Card | `https://api.getashop.app/mcp/server-card` | What a client reads *before* connecting (SEP-2127). |
+| AI Catalog | `https://api.getashop.app/.well-known/ai-catalog.json` | The index this domain publishes (AI Catalog v0.9). |
+| Icon | `https://api.getashop.app/mcp/icon.png` | 512×512 PNG. |
+
+Both discovery documents are public and carry no tenant data.
+
+---
+
+## Directories
+
+- **Official MCP Registry** — `io.github.aisuvro/getashop-mcp`
+  (`server.json` in this repository is the registry entry).
+- **Glama** — `glama.ai/mcp/servers` syncs published streamable-HTTP
+  endpoints hourly; `glama.json` claims the listing.
+- **PulseMCP** — reads the AI Catalog on the domain.
+
+---
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).

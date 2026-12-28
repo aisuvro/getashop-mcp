@@ -1,0 +1,37 @@
+{
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "io.github.aisuvro/getashop-mcp",
+    "title": "Get A Shop Business API",
+    "description": "Business API for Get A Shop: catalog, stock, sales, purchases, ledgers and reports.",
+    "repository": {
+        "url": "https://github.com/aisuvro/getashop-mcp",
+        "source": "github"
+    },
+    "websiteUrl": "https://github.com/aisuvro/getashop-mcp",
+    "version": "1.0.0",
+    "remotes": [
+        {
+            "type": "streamable-http",
+            "url": "https://api.getashop.app/mcp",
+            "headers": [
+                {
+                    "name": "Authorization",
+                    "description": "Get A Shop MCP credential. Create one in your admin panel under Settings > MCP.",
+                    "isRequired": true,
+                    "isSecret": true
+                }
+            ]
+        }
+    ],
+    "icons": [
+        {
+            "src": "https://api.getashop.app/mcp/icon.png",
+            "mimeType": "image/png",
+            "sizes": [
+                "48x48",
+                "96x96",
+                "512x512"
+            ]
+        }
+    ]
+}

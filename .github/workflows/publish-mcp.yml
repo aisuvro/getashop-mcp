@@ -1,0 +1,70 @@
+name: Publish to MCP Registry
+
+# The registry entry for this server is `server.json` in the repository
+# root. It is published when a version tag is pushed:
+#
+#     git tag v1.0.0 && git push origin v1.0.0
+#
+# Authentication is OIDC — no secret to leak. The registry verifies the
+# namespace (`io.github.aisuvro/*`) against the GitHub identity that
+# triggered the run.
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # Required for OIDC authentication
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      # The publisher is a Go binary from the registry's own releases.
+      # It is PINNED to a version and its Sigstore bundle is verified
+      # before it is extracted — a mutable `releases/latest` URL would
+      # let anyone publish under this namespace.
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Authenticate to MCP Registry
+        run: ./mcp-publisher login github-oidc
+
+      # The tag IS the version: `v1.2.3` publishes `1.2.3`. The registry
+      # rejects a version it has already seen, so the tag must be new.
+      - name: Set the version in server.json from the tag
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF#refs/tags/v}"
+          jq --arg v "$VERSION" '.version = $v' server.json > server.tmp
+          mv server.tmp server.json
+          jq '.version' server.json
+
+      - name: Validate server.json
+        run: ./mcp-publisher validate
+
+      - name: Publish server to MCP Registry
+        run: ./mcp-publisher publish
