@@ -220,7 +220,8 @@ API key: YOUR_MCP_TOKEN
 `update_business_settings`
 
 **External data** — `external_api_request` (a sandboxed HTTP GET, for pulling
-supplier / catalog information from an outside URL)
+supplier / catalog information from an outside URL; the shop's operator
+must allow the domain first)
 
 Every tool declares MCP annotations — `readOnlyHint`, `destructiveHint`,
 `idempotentHint`, `openWorldHint` — so a client can tell a read from a write
