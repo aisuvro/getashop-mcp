@@ -16,6 +16,8 @@ permission checks and the same safety gates.
 | **Authentication** | `Authorization: Bearer mcp_…` |
 | **Tools** | 46 |
 | **Registry name** | `io.github.aisuvro/getashop-mcp` |
+| **Server card** | `https://api.getashop.app/mcp/server-card` |
+| **AI catalog** | `https://api.getashop.app/.well-known/ai-catalog.json` |
 
 ---
 
@@ -33,6 +35,23 @@ created it**, inside **one branch**, until it expires.
 > It can read *and* write. Give one to an agent only while you trust it, and
 > revoke it the moment you do not. Revoking takes effect immediately — the
 > next call the agent makes is refused.
+
+---
+
+## Check the connection
+
+Before wiring the client, confirm the endpoint answers:
+
+```bash
+curl -s -X POST https://api.getashop.app/mcp \
+  -H "Authorization: Bearer YOUR_MCP_TOKEN" \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+```
+
+A JSON-RPC result with **46 tools** means the credential is good. A `401` means
+it is missing, revoked or expired.
 
 ---
 
@@ -227,6 +246,9 @@ Every tool declares MCP annotations — `readOnlyHint`, `destructiveHint`,
 `idempotentHint`, `openWorldHint` — so a client can tell a read from a write
 before it runs it.
 
+The tool names are the AI tool class names in `snake_case`, without the
+`Tool` suffix (`GetDashboardStatsTool` → `get_dashboard_stats`).
+
 ---
 
 ## How an agent is expected to behave
@@ -270,6 +292,20 @@ Both discovery documents are public and carry no tenant data.
 - **Glama** — `glama.ai/mcp/servers` syncs published streamable-HTTP
   endpoints hourly; `glama.json` claims the listing.
 - **PulseMCP** — reads the AI Catalog on the domain.
+
+---
+
+## Limits
+
+- **One credential = one tenant, one branch, one admin's rights.** It is a
+  full read/write key for that scope, not a scoped, read-only token.
+- **The rate limit is per IP** (300 requests/minute), not per credential —
+  several agents behind one address share the budget.
+- **The outside-fetch tool is off by default.** `external_api_request` only
+  reaches a domain the shop's operator has explicitly allowed; the allowlist
+  is fail-closed.
+- **The server is multi-tenant.** A credential decides which tenant it acts
+  for — there is no tenant in the URL.
 
 ---
 
