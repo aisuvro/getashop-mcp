@@ -13,7 +13,7 @@ permission checks and the same safety gates.
 |---|---|
 | **Transport** | `streamable-http` (MCP Streamable HTTP) |
 | **Endpoint** | `https://api.getashop.app/mcp` |
-| **Authentication** | `Authorization: Bearer mcp_…` |
+| **Authentication** | OAuth 2.1 (PKCE S256, RFC 9728 / 8414 / 7591) or `Authorization: Bearer mcp_…` |
 | **Tools** | 46 |
 | **Registry name** | `io.github.aisuvro/getashop-mcp` |
 | **Server card** | `https://api.getashop.app/mcp/server-card` |
@@ -186,9 +186,10 @@ Settings → Connectors → Add a custom connector (Developer mode):
 
 ```
 URL: https://api.getashop.app/mcp
-Authentication: Bearer token
-Header: Authorization: Bearer YOUR_MCP_TOKEN
+Authentication: OAuth
 ```
+
+ChatGPT discovers the OAuth metadata automatically (`/.well-known/oauth-protected-resource/mcp`), registers itself via `/mcp/oauth/register`, and opens a sign-in page where you enter your store domain and Super Admin credentials.
 
 ### n8n
 
