@@ -1,0 +1,55 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "getashop",
+  "version": "1.1.0",
+  "description": "Run your shop's catalog, stock, sales, purchases, ledgers and reports from any AI assistant.",
+  "author": {
+    "name": "GetAShop.app",
+    "email": "support@getashop.app",
+    "url": "https://getashop.app"
+  },
+  "homepage": "https://getashop.app",
+  "repository": "https://github.com/aisuvro/getashop-mcp",
+  "license": "MIT",
+  "keywords": [
+    "ecommerce",
+    "inventory",
+    "accounting",
+    "shop",
+    "point-of-sale",
+    "wholesale"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "GetAShop.app",
+        "shortDescription": "Run your shop from ChatGPT",
+        "longDescription": "GetAShop.app is the back office for wholesale and retail shops — catalog, stock, sales, purchases, ledgers, financial statements, expenses and owner capital.\n\nConnect it to ChatGPT and run the shop from a conversation: look up a product, record a sale, read the cashbook, or bring in a spreadsheet of new products.\n\nEvery call runs inside ONE shop and ONE branch, as the administrator who created the credential, with the same permission checks and safety gates as the shop's own admin panel. A write is refused unless the matching read has already happened and the change was confirmed.\n\nThe payment, sale, purchase and expense tools record bookkeeping entries in the shop's own ledger — who owes whom, what was sold, what was spent. No funds move and no payment is initiated.",
+        "developerName": "GetAShop.app",
+        "category": "Business & Operations",
+        "capabilities": [
+          "Look up products, prices and stock, and search the catalog by name, SKU or barcode.",
+          "Add products, edit existing ones and import a spreadsheet of new products.",
+          "Adjust stock, receive incoming purchase orders and see what is low or out of stock.",
+          "Record a sale with its line items, and read the day's sales summary.",
+          "Read the customer and supplier ledgers, and record a payment against either.",
+          "Read the cashbook, income statement, balance sheet, profit analysis and expense report.",
+          "Record expenses and owner-capital transactions, and approve the pending ones.",
+          "Read and update the shop's business settings."
+        ],
+        "websiteURL": "https://getashop.app",
+        "supportURL": "https://aisuvro.github.io/getashop-mcp/",
+        "privacyPolicyURL": "https://api.getashop.app/legal/privacy",
+        "termsOfServiceURL": "https://api.getashop.app/legal/terms",
+        "defaultPrompt": [
+          "Which of my products are low on stock right now?",
+          "Show me this month's sales summary.",
+          "Record a sale of 10 units of the product I looked up a moment ago."
+        ],
+        "brandColor": "#FF7A00",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/composer-icon.png"
+      }
+    }
+  }
+}

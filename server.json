@@ -1,14 +1,14 @@
 {
     "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
     "name": "io.github.aisuvro/getashop-mcp",
-    "title": "Get A Shop",
-    "description": "Run your shop from Claude: catalog, stock, sales, purchases, ledgers and reports.",
+    "title": "GetAShop.app",
+    "description": "Run your shop's catalog, stock, sales, purchases, ledgers and reports from any AI assistant.",
     "repository": {
         "url": "https://github.com/aisuvro/getashop-mcp",
         "source": "github"
     },
-    "websiteUrl": "https://github.com/aisuvro/getashop-mcp",
-    "version": "1.0.0",
+    "websiteUrl": "https://aisuvro.github.io/getashop-mcp/",
+    "version": "1.1.0",
     "remotes": [
         {
             "type": "streamable-http",
@@ -16,7 +16,7 @@
             "headers": [
                 {
                     "name": "Authorization",
-                    "description": "Get A Shop MCP credential. Create one in your admin panel under Settings > MCP.",
+                    "description": "GetAShop.app MCP credential. Create one in your admin panel under Settings > MCP.",
                     "isRequired": true,
                     "isSecret": true
                 }

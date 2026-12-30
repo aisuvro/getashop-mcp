@@ -1,7 +1,7 @@
 {
     "specVersion": "0.9",
     "host": {
-        "displayName": "Get A Shop",
+        "displayName": "GetAShop.app",
         "identifier": "did:web:api.getashop.app",
         "logoUrl": "https://api.getashop.app/mcp/icon.png"
     },
@@ -10,9 +10,9 @@
             "identifier": "urn:air:api.getashop.app:mcp:get-a-shop",
             "type": "application/mcp-server-card+json",
             "url": "https://api.getashop.app/mcp/server-card",
-            "displayName": "Get A Shop",
-            "description": "Run your shop from Claude: catalog, stock, sales, purchases, ledgers and reports.",
-            "version": "1.0.0"
+            "displayName": "GetAShop.app",
+            "description": "Run your shop's catalog, stock, sales, purchases, ledgers and reports from any AI assistant.",
+            "version": "1.1.0"
         }
     ]
 }

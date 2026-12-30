@@ -1,3 +1,6 @@
 # The MCP registry tokens are CREDENTIALS — they stay on disk, never in git.
 .mcpregistry_github_token
 .mcpregistry_registry_token
+
+# The built plugin package is a BUILD ARTIFACT — the source lives in plugin/.
+plugin/getashop-plugin.zip
