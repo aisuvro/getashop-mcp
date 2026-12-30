@@ -1,8 +1,8 @@
 {
     "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
     "name": "io.github.aisuvro/getashop-mcp",
-    "title": "Get A Shop Business API",
-    "description": "Business API for Get A Shop: catalog, stock, sales, purchases, ledgers and reports.",
+    "title": "Get A Shop",
+    "description": "Run your shop from Claude: catalog, stock, sales, purchases, ledgers and reports.",
     "repository": {
         "url": "https://github.com/aisuvro/getashop-mcp",
         "source": "github"

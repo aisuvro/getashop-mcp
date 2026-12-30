@@ -1,4 +1,4 @@
-# Get A Shop — Business API (MCP server)
+# Get A Shop
 
 An **MCP (Model Context Protocol) server** that exposes a Get A Shop tenant's
 business API to an outside AI agent — Claude, ChatGPT, Cursor, n8n, Dify,
@@ -18,6 +18,21 @@ permission checks and the same safety gates.
 | **Registry name** | `io.github.aisuvro/getashop-mcp` |
 | **Server card** | `https://api.getashop.app/mcp/server-card` |
 | **AI catalog** | `https://api.getashop.app/.well-known/ai-catalog.json` |
+
+---
+
+## Connect from Claude
+
+**[Connect to Claude →](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Get%20A%20Shop&connectorUrl=https%3A%2F%2Fapi.getashop.app%2Fmcp)**
+
+The link opens Claude's **Add custom connector** dialog with the name and the
+server URL prefilled. Sign in with your store domain and your Super Admin
+credentials on the consent screen, and the connector is connected to **your**
+shop — the credential decides the tenant and the branch.
+
+> Claude stores a custom connector's name when you add it, so re-add it through
+> this link (after removing the old one) to pick up a new name. The **icon**
+> always comes from the server card and updates with the server.
 
 ---
 
@@ -180,6 +195,16 @@ bearer_token_env_var = "GETASHOP_MCP_TOKEN"
 # export GETASHOP_MCP_TOKEN=YOUR_MCP_TOKEN
 ```
 
+### Claude (claude.ai)
+
+**[Connect to Claude →](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Get%20A%20Shop&connectorUrl=https%3A%2F%2Fapi.getashop.app%2Fmcp)**
+
+Or, by hand: **Settings → Connectors → Add → Add custom connector**, with
+`https://api.getashop.app/mcp` and the name **Get A Shop**, authentication
+**OAuth**. Claude registers itself via `/mcp/oauth/register` (RFC 7591) and
+opens the consent screen, where you enter your store domain and Super Admin
+credentials.
+
 ### ChatGPT
 
 Settings → Connectors → Add a custom connector (Developer mode):
@@ -288,6 +313,10 @@ Both discovery documents are public and carry no tenant data.
 
 ## Directories
 
+- **Anthropic Directory** — the listing inside Claude (claude.ai, Desktop,
+  mobile and Cowork). It is the only directory that makes the connector
+  **discoverable in Claude** and eligible for Suggested Connectors; the
+  others below do not. A listing is a review, not a syndication feed.
 - **Official MCP Registry** — `io.github.aisuvro/getashop-mcp`
   (`server.json` in this repository is the registry entry).
 - **Glama** — `glama.ai/mcp/servers` syncs published streamable-HTTP

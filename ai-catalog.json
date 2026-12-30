@@ -10,8 +10,8 @@
             "identifier": "urn:air:api.getashop.app:mcp:get-a-shop",
             "type": "application/mcp-server-card+json",
             "url": "https://api.getashop.app/mcp/server-card",
-            "displayName": "Get A Shop Business API",
-            "description": "Business API for Get A Shop: catalog, stock, sales, purchases, ledgers and reports.",
+            "displayName": "Get A Shop",
+            "description": "Run your shop from Claude: catalog, stock, sales, purchases, ledgers and reports.",
             "version": "1.0.0"
         }
     ]
