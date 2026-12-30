@@ -1,38 +1,75 @@
-# Get A Shop
+# GetAShop.app
 
-An **MCP (Model Context Protocol) server** that exposes a Get A Shop tenant's
-business API to an outside AI agent — Claude, ChatGPT, Cursor, n8n, Dify,
+An **MCP (Model Context Protocol) server** that exposes a GetAShop.app tenant's
+business API to an outside AI agent — Claude, ChatGPT, Gemini, Cursor, n8n, Dify,
 Windsurf, VS Code, OpenCode, Codex.
 
-It exposes the **same 46 tools** the shop's own in-app assistant uses — the
-catalog, stock, sales, purchases, ledgers, financial statements, expenses,
-owner capital and settings — over the same services, with the same
-permission checks and the same safety gates.
+It exposes the same **45 tools** the shop's own in-app assistant uses — the catalog,
+stock, sales, purchases, ledgers, financial statements, expenses, owner capital and
+settings — over the same services, with the same permission checks and the same safety
+gates.
 
 | | |
 |---|---|
 | **Transport** | `streamable-http` (MCP Streamable HTTP) |
 | **Endpoint** | `https://api.getashop.app/mcp` |
 | **Authentication** | OAuth 2.1 (PKCE S256, RFC 9728 / 8414 / 7591) or `Authorization: Bearer mcp_…` |
-| **Tools** | 46 |
+| **Tools** | 45 |
 | **Registry name** | `io.github.aisuvro/getashop-mcp` |
 | **Server card** | `https://api.getashop.app/mcp/server-card` |
 | **AI catalog** | `https://api.getashop.app/.well-known/ai-catalog.json` |
+| **Documentation** | **[aisuvro.github.io/getashop-mcp](https://aisuvro.github.io/getashop-mcp/)** |
+| **Privacy policy** | `https://api.getashop.app/legal/privacy` |
+| **Support** | `support@getashop.app` |
 
 ---
 
-## Connect from Claude
+## Connect
 
-**[Connect to Claude →](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Get%20A%20Shop&connectorUrl=https%3A%2F%2Fapi.getashop.app%2Fmcp)**
+### Claude
 
-The link opens Claude's **Add custom connector** dialog with the name and the
-server URL prefilled. Sign in with your store domain and your Super Admin
-credentials on the consent screen, and the connector is connected to **your**
-shop — the credential decides the tenant and the branch.
+**[Connect to Claude →](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=GetAShop.app&connectorUrl=https%3A%2F%2Fapi.getashop.app%2Fmcp)**
 
-> Claude stores a custom connector's name when you add it, so re-add it through
-> this link (after removing the old one) to pick up a new name. The **icon**
-> always comes from the server card and updates with the server.
+The link opens Claude's **Add custom connector** dialog with the name and the server
+URL prefilled. Sign in with your store domain and your Super Admin credentials on the
+consent screen, and the connector is connected to **your** shop — the credential decides
+the tenant and the branch.
+
+> Claude stores a custom connector's name when you add it, so remove and re-add the
+> connector through this link to pick up a new name. The **icon** always comes from the
+> server card and updates with the server.
+
+### ChatGPT
+
+Settings → Connectors → Add a custom connector (Developer mode):
+
+```
+URL: https://api.getashop.app/mcp
+Authentication: OAuth
+```
+
+ChatGPT discovers the OAuth metadata automatically
+(`/.well-known/oauth-protected-resource/mcp`), registers itself via
+`/mcp/oauth/register`, and opens a sign-in page where you enter your store domain and
+Super Admin credentials.
+
+### Gemini
+
+Add the connector in the Gemini app's **Connected apps → Custom connector** settings, or
+use the Gemini CLI:
+
+```json
+{
+  "mcpServers": {
+    "getashop": {
+      "httpUrl": "https://api.getashop.app/mcp"
+    }
+  }
+}
+```
+
+Gemini registers itself through Dynamic Client Registration and opens the same consent
+screen.
 
 ---
 
@@ -42,14 +79,14 @@ A credential is issued by the shop itself, from its admin panel:
 
 **Admin panel → Settings → MCP (AI Agents) → New credential**
 
-The raw token is shown **once**. Only its SHA-256 is stored, so it cannot be
-shown again — copy it when it appears. A credential acts **as the admin who
-created it**, inside **one branch**, until it expires.
+The raw token is shown **once**. Only its SHA-256 is stored, so it cannot be shown
+again — copy it when it appears. A credential acts **as the admin who created it**,
+inside **one branch**, until it expires.
 
-> A credential is a delegation of an admin's rights over the shop's books.
-> It can read *and* write. Give one to an agent only while you trust it, and
-> revoke it the moment you do not. Revoking takes effect immediately — the
-> next call the agent makes is refused.
+> A credential is a delegation of an admin's rights over the shop's books. It can read
+> *and* write. Give one to an agent only while you trust it, and revoke it the moment
+> you do not. Revoking takes effect immediately — the next call the agent makes is
+> refused.
 
 ---
 
@@ -65,15 +102,16 @@ curl -s -X POST https://api.getashop.app/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
-A JSON-RPC result with **46 tools** means the credential is good. A `401` means
-it is missing, revoked or expired.
+A JSON-RPC result with the tool list means the credential is good. A `401` means it is
+missing, revoked or expired — and the `WWW-Authenticate` header on that `401` names the
+OAuth metadata document a client needs to start the sign-in.
 
 ---
 
 ## Install
 
-Every client speaks the same protocol; only the file it lives in differs.
-Replace `YOUR_MCP_TOKEN` with the credential you just created.
+Every client speaks the same protocol; only the file it lives in differs. Replace
+`YOUR_MCP_TOKEN` with the credential you just created.
 
 ### Claude Desktop
 
@@ -195,27 +233,6 @@ bearer_token_env_var = "GETASHOP_MCP_TOKEN"
 # export GETASHOP_MCP_TOKEN=YOUR_MCP_TOKEN
 ```
 
-### Claude (claude.ai)
-
-**[Connect to Claude →](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Get%20A%20Shop&connectorUrl=https%3A%2F%2Fapi.getashop.app%2Fmcp)**
-
-Or, by hand: **Settings → Connectors → Add → Add custom connector**, with
-`https://api.getashop.app/mcp` and the name **Get A Shop**, authentication
-**OAuth**. Claude registers itself via `/mcp/oauth/register` (RFC 7591) and
-opens the consent screen, where you enter your store domain and Super Admin
-credentials.
-
-### ChatGPT
-
-Settings → Connectors → Add a custom connector (Developer mode):
-
-```
-URL: https://api.getashop.app/mcp
-Authentication: OAuth
-```
-
-ChatGPT discovers the OAuth metadata automatically (`/.well-known/oauth-protected-resource/mcp`), registers itself via `/mcp/oauth/register`, and opens a sign-in page where you enter your store domain and Super Admin credentials.
-
 ### n8n
 
 Add an **MCP Client Trigger** node:
@@ -241,6 +258,8 @@ API key: YOUR_MCP_TOKEN
 
 ## The tools
 
+Full documentation: **[aisuvro.github.io/getashop-mcp/tools](https://aisuvro.github.io/getashop-mcp/tools.html)**.
+
 **Catalog & inventory** — `get_product_list` · `search_products` ·
 `get_product_details` · `create_product` · `update_product` ·
 `update_product_image` · `bulk_import_products` · `get_product_stock` ·
@@ -264,37 +283,30 @@ API key: YOUR_MCP_TOKEN
 `approve_owner_transaction` · `get_business_settings` ·
 `update_business_settings`
 
-**External data** — `external_api_request` (a sandboxed HTTP GET, for pulling
-supplier / catalog information from an outside URL; the shop's operator
-must allow the domain first)
-
 Every tool declares MCP annotations — `readOnlyHint`, `destructiveHint`,
-`idempotentHint`, `openWorldHint` — so a client can tell a read from a write
-before it runs it.
+`idempotentHint`, `openWorldHint` — so a client can tell a read from a write before it
+runs it.
 
-The tool names are the AI tool class names in `snake_case`, without the
-`Tool` suffix (`GetDashboardStatsTool` → `get_dashboard_stats`).
+The tool names are the AI tool class names in `snake_case`, without the `Tool` suffix
+(`GetDashboardStatsTool` → `get_dashboard_stats`).
 
 ---
 
 ## How an agent is expected to behave
 
-The server ships these rules in its instructions, and they are worth
-repeating:
+The server ships these rules in its instructions, and they are worth repeating:
 
-- **Read before write.** Every mutating tool refuses to run until its
-  matching read tool has been called (within the read-tool TTL) **and** the
-  payload carries `confirmed: true`. A refusal is a normal outcome — not a
-  bug to work around.
-- **Never invent an identifier.** Product ids, customer ids, supplier ids,
-  owner ids, branch ids, SKUs and amounts must come from a search or list
-  tool.
-- **The catalog is exactly three levels deep.** Level 1 is a container,
-  Level 2 is where products live, Level 3 is optional and must sit under the
-  Level 2 the product itself is filed under.
-- **Bulk import is two-phase.** Call `bulk_import_products` with
-  `dry_run: true` first; it writes nothing and returns a `plan_id`. Then call
-  it again with that `plan_id`, `dry_run: false` and `confirmed: true`.
+- **Read before write.** Every mutating tool refuses to run until its matching read
+  tool has been called (within the read-tool TTL) **and** the payload carries
+  `confirmed: true`. A refusal is a normal outcome — not a bug to work around.
+- **Never invent an identifier.** Product ids, customer ids, supplier ids, owner ids,
+  branch ids, SKUs and amounts must come from a search or list tool.
+- **The catalog is exactly three levels deep.** Level 1 is a container, Level 2 is where
+  products live, Level 3 is optional and must sit under the Level 2 the product itself
+  is filed under.
+- **Bulk import is two-phase.** Call `bulk_import_products` with `dry_run: true` first;
+  it writes nothing and returns a `plan_id`. Then call it again with that `plan_id`,
+  `dry_run: false` and `confirmed: true`.
 - **A tool that answers `ok: false` failed.** Surface its error verbatim.
 
 ---
@@ -304,38 +316,41 @@ repeating:
 | Document | URL | What it is for |
 |---|---|---|
 | Server Card | `https://api.getashop.app/mcp/server-card` | What a client reads *before* connecting (SEP-2127). |
+| Registry entry | `https://api.getashop.app/.well-known/mcp.json` | The same document the official MCP Registry stores. |
 | AI Catalog | `https://api.getashop.app/.well-known/ai-catalog.json` | The index this domain publishes (AI Catalog v0.9). |
 | Icon | `https://api.getashop.app/mcp/icon.png` | 512×512 PNG. |
+| OAuth metadata | `https://api.getashop.app/.well-known/oauth-authorization-server` | RFC 8414 — the endpoints a client needs to start the sign-in. |
+| Protected resource | `https://api.getashop.app/.well-known/oauth-protected-resource/mcp` | RFC 9728 — the challenge a `401` points at. |
 
-Both discovery documents are public and carry no tenant data.
+All discovery documents are public and carry no tenant data.
 
 ---
 
 ## Directories
 
-- **Anthropic Directory** — the listing inside Claude (claude.ai, Desktop,
-  mobile and Cowork). It is the only directory that makes the connector
-  **discoverable in Claude** and eligible for Suggested Connectors; the
-  others below do not. A listing is a review, not a syndication feed.
+- **Anthropic Directory** — the listing inside Claude (claude.ai, Desktop, mobile and
+  Cowork). It is the only directory that makes the connector **discoverable in Claude**
+  and eligible for Suggested Connectors; the others below do not. A listing is a
+  review, not a syndication feed.
+- **OpenAI / ChatGPT** — the plugin review at `platform.openai.com/plugins`.
+- **Google Connected Apps** — the console at `connected.google.com/console` publishes
+  MCP apps into Gemini and AI Mode in Search.
 - **Official MCP Registry** — `io.github.aisuvro/getashop-mcp`
   (`server.json` in this repository is the registry entry).
-- **Glama** — `glama.ai/mcp/servers` syncs published streamable-HTTP
-  endpoints hourly; `glama.json` claims the listing.
+- **Glama** — `glama.ai/mcp/servers` syncs published streamable-HTTP endpoints hourly;
+  `glama.json` claims the listing.
 - **PulseMCP** — reads the AI Catalog on the domain.
 
 ---
 
 ## Limits
 
-- **One credential = one tenant, one branch, one admin's rights.** It is a
-  full read/write key for that scope, not a scoped, read-only token.
-- **The rate limit is per IP** (300 requests/minute), not per credential —
-  several agents behind one address share the budget.
-- **The outside-fetch tool is off by default.** `external_api_request` only
-  reaches a domain the shop's operator has explicitly allowed; the allowlist
-  is fail-closed.
-- **The server is multi-tenant.** A credential decides which tenant it acts
-  for — there is no tenant in the URL.
+- **One credential = one tenant, one branch, one admin's rights.** It is a full
+  read/write key for that scope, not a scoped, read-only token.
+- **The rate limit is per IP** (300 requests/minute), not per credential — several
+  agents behind one address share the budget.
+- **The server is multi-tenant.** A credential decides which tenant it acts for — there
+  is no tenant in the URL.
 
 ---
 
