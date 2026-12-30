@@ -4,7 +4,7 @@ An **MCP (Model Context Protocol) server** that exposes a GetAShop.app tenant's
 business API to an outside AI agent — Claude, ChatGPT, Gemini, Cursor, n8n, Dify,
 Windsurf, VS Code, OpenCode, Codex.
 
-It exposes the same **45 tools** the shop's own in-app assistant uses — the catalog,
+It exposes **45 of the 46 tools** the shop's own in-app assistant uses — the catalog,
 stock, sales, purchases, ledgers, financial statements, expenses, owner capital and
 settings — over the same services, with the same permission checks and the same safety
 gates.

@@ -4,7 +4,7 @@ An **MCP (Model Context Protocol) server** that exposes a GetAShop.app tenant's
 business API to an outside AI agent — Claude, ChatGPT, Gemini, Cursor, n8n, Dify,
 Windsurf, VS Code, OpenCode, Codex.
 
-It exposes the same **45 tools** the shop's own in-app assistant uses — the catalog,
+It exposes **45 of the 46 tools** the shop's own in-app assistant uses — the catalog,
 stock, sales, purchases, ledgers, financial statements, expenses, owner capital and
 settings — over the same services, with the same permission checks and the same safety
 gates.
@@ -286,6 +286,11 @@ Full documentation: **[aisuvro.github.io/getashop-mcp/tools](https://aisuvro.git
 Every tool declares MCP annotations — `readOnlyHint`, `destructiveHint`,
 `idempotentHint`, `openWorldHint` — so a client can tell a read from a write before it
 runs it.
+
+The published catalog is 45 of the assistant's 46 tools. The one it withholds is the
+generic outbound-fetch tool — a tool whose URL, query and headers the caller builds
+cannot name a fixed target API, which the AI-app directories do not accept. The shop's
+own in-app assistant still has it.
 
 The tool names are the AI tool class names in `snake_case`, without the `Tool` suffix
 (`GetDashboardStatsTool` → `get_dashboard_stats`).
